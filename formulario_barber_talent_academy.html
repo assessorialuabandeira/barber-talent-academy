@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barber Talent Academy — Cadastro de Alunos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #e8e8e8; font-family: 'DM Sans', sans-serif; padding: 2rem 1rem 4rem; min-height: 100vh; }
+    .lb-wrap { max-width: 700px; margin: 0 auto; }
+
+    .lb-header { background: #111; border-radius: 16px; padding: 2rem 2.5rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+    .lb-header::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.04); }
+    .lb-header::after { content: ''; position: absolute; bottom: -20px; right: 80px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,0.03); }
+    .lb-badge { display: inline-block; background: #fff; color: #111; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; }
+    .lb-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 2px; color: #fff; margin-bottom: 6px; line-height: 1; }
+    .lb-sub { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; max-width: 420px; }
+
+    .lb-section { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+    .lb-section-title { font-size: 11px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; color: #111; border-left: 3px solid #111; padding-left: 10px; margin-bottom: 1.25rem; }
+
+    .lb-field { margin-bottom: 1rem; }
+    .lb-field:last-child { margin-bottom: 0; }
+    .lb-label { display: block; font-size: 13px; font-weight: 500; color: #444; margin-bottom: 6px; }
+    .lb-label span { color: #c0392b; margin-left: 2px; }
+
+    .lb-input, .lb-select {
+      width: 100%; background: #f5f5f5; border: 1px solid #ddd;
+      border-radius: 8px; padding: 10px 13px; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: #111; transition: border-color 0.15s; outline: none;
+    }
+    .lb-input:focus, .lb-select:focus { border-color: #111; background: #fff; }
+    .lb-input.error, .lb-select.error { border-color: #c0392b; }
+    .lb-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; background-color: #f5f5f5; padding-right: 34px; }
+    .lb-select:focus { background-color: #fff; }
+
+    .lb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .lb-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .lb-addr-row { display: grid; grid-template-columns: 160px 1fr 80px; gap: 12px; }
+    @media (max-width: 560px) {
+      .lb-grid2, .lb-grid3 { grid-template-columns: 1fr; }
+      .lb-addr-row { grid-template-columns: 1fr 1fr; }
+      .lb-addr-row .lb-select { grid-column: 1 / -1; }
+    }
+
+    .lb-radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .lb-radio-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #333; cursor: pointer; padding: 9px 15px; border: 1px solid #ddd; border-radius: 8px; background: #f5f5f5; transition: border-color 0.15s, background 0.15s; }
+    .lb-radio-label:hover { border-color: #111; background: #fff; }
+    .lb-radio-label input { accent-color: #111; width: 15px; height: 15px; }
+
+    .lb-check-group { display: flex; flex-direction: column; gap: 8px; }
+    .lb-check-label { display: flex; align-items: center; gap: 9px; font-size: 14px; color: #333; cursor: pointer; padding: 9px 15px; border: 1px solid #ddd; border-radius: 8px; background: #f5f5f5; transition: border-color 0.15s; }
+    .lb-check-label:hover { border-color: #111; }
+    .lb-check-label input { accent-color: #111; width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Turmas */
+        .turmas-lista { display: flex; flex-direction: column; gap: 8px; }
+    .turma-radio-label { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 11px 15px; border: 1px solid #ddd; border-radius: 8px; background: #f5f5f5; transition: border-color 0.15s, background 0.15s; }
+    .turma-radio-label:hover:not(.disabled):not(.passada) { border-color: #111; background: #fff; }
+    .turma-radio-label.selected { border-color: #111; background: #fff; }
+    .turma-radio-label.disabled { opacity: 0.5; cursor: not-allowed; }
+    .turma-radio-label.passada { opacity: 0.4; cursor: not-allowed; }
+    .turma-radio-label input[type="radio"] { accent-color: #111; width: 16px; height: 16px; flex-shrink: 0; }
+    .turma-datas { font-size: 14px; font-weight: 500; color: #111; flex: 1; }
+    .turma-vagas { font-size: 12px; margin-left: auto; white-space: nowrap; }
+    .vagas-ok { color: #2e7d32; }
+    .vagas-poucas { color: #e65100; }
+    .vagas-lotada { color: #c0392b; font-weight: 500; }
+    .vagas-passada { color: #999; }
+    .turma-badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px; }
+    .badge-lotada { background: #fdecea; color: #c0392b; }
+    .badge-passada { background: #f0f0f0; color: #888; }
+    .badge-poucas { background: #fff3e0; color: #e65100; }
+    .turmas-loading { text-align: center; padding: 2rem; color: #888; font-size: 14px; }
+
+    .lb-error-msg { font-size: 12px; color: #c0392b; margin-top: 5px; display: none; }
+    .lb-error-msg.visible { display: block; }
+    .lb-hint { font-size: 12px; color: #888; margin-top: 5px; }
+
+    #sinal-fields { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    #sinal-fields.visible { display: block; }
+    #instagram-field { display: none; margin-top: 0.75rem; }
+    #instagram-field.visible { display: block; }
+    #outro-field { display: none; margin-top: 0.75rem; }
+    #outro-field.visible { display: block; }
+    #indicacoes-fields { display: none; margin-top: 1rem; }
+    #indicacoes-fields.visible { display: block; }
+
+    .indc-banner { background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #555; margin-bottom: 1rem; line-height: 1.5; }
+    .indc-banner strong { color: #111; }
+
+    .indicacao-item { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 10px; align-items: end; margin-bottom: 10px; padding: 12px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 10px; }
+    .indicacao-num { font-size: 11px; font-weight: 500; color: #555; letter-spacing: 0.5px; margin-bottom: 6px; grid-column: 1 / -1; }
+
+    .btn-remove { background: none; border: 1px solid #ddd; border-radius: 8px; width: 36px; height: 40px; cursor: pointer; color: #aaa; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: border-color 0.15s, color 0.15s; }
+    .btn-remove:hover { border-color: #c0392b; color: #c0392b; }
+    .btn-add { display: inline-flex; align-items: center; gap: 8px; background: none; border: 1.5px dashed #aaa; border-radius: 8px; padding: 10px 18px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #555; cursor: pointer; margin-top: 4px; transition: border-color 0.15s, color 0.15s; }
+    .btn-add:hover { border-color: #111; color: #111; }
+
+    .lb-btn { width: 100%; background: #111; color: #fff; border: none; border-radius: 10px; padding: 15px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; margin-top: 0.5rem; transition: background 0.15s, transform 0.1s; letter-spacing: 0.5px; }
+    .lb-btn:hover { background: #333; }
+    .lb-btn:active { transform: scale(0.99); }
+    .lb-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+    .lb-sending { display: none; text-align: center; font-size: 14px; color: #888; margin-top: 1rem; }
+    .lb-sending.visible { display: block; }
+    .lb-success { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 12px; padding: 1.25rem; text-align: center; font-size: 15px; color: #2e7d32; margin-top: 1rem; line-height: 1.6; }
+    .lb-success.visible { display: block; }
+  </style>
+</head>
+<body>
+<div class="lb-wrap">
+
+  <div class="lb-header">
+    <div class="lb-badge">Cadastro de aluno</div>
+    <p class="lb-title">Barber Talent Academy</p>
+    <p class="lb-sub">Três dias para você dominar a barbearia e se tornar um profissional completo</p>
+  </div>
+
+  <!-- Escolha da turma -->
+  <div class="lb-section">
+    <p class="lb-section-title">Escolha sua turma</p>
+    <div class="lb-field">
+      <label class="lb-label">Selecione a turma desejada <span>*</span></label>
+      <p class="lb-hint" style="margin-bottom:12px">Cada turma tem duração de 3 dias e máximo de 5 alunos.</p>
+      <div id="turmas-container">
+        <div class="turmas-loading">Carregando turmas disponíveis...</div>
+      </div>
+      <p class="lb-error-msg" id="err-turma">Selecione uma turma disponível.</p>
+    </div>
+  </div>
+
+  <!-- Dados pessoais -->
+  <div class="lb-section">
+    <p class="lb-section-title">Dados pessoais</p>
+    <div class="lb-field">
+      <label class="lb-label">Nome completo <span>*</span></label>
+      <input class="lb-input" id="nome" type="text" placeholder="Seu nome completo" />
+      <p class="lb-error-msg" id="err-nome">Preencha o nome completo.</p>
+    </div>
+    <div class="lb-grid2">
+      <div class="lb-field">
+        <label class="lb-label">CPF <span>*</span></label>
+        <input class="lb-input" id="cpf" type="text" placeholder="000.000.000-00" maxlength="14" />
+        <p class="lb-error-msg" id="err-cpf">Preencha o CPF.</p>
+      </div>
+            <div class="lb-field">
+        <label class="lb-label">Data de nascimento <span>*</span></label>
+        <input class="lb-input" id="nasc" type="date" />
+        <p class="lb-error-msg" id="err-nasc">Preencha a data de nascimento.</p>
+      </div>
+    </div>
+    <div class="lb-field">
+      <label class="lb-label">Logradouro e endereço <span>*</span></label>
+      <div class="lb-addr-row">
+        <select class="lb-select" id="tipo-logradouro">
+          <option value="">Tipo</option>
+          <option>Rua</option><option>Avenida</option><option>Travessa</option>
+          <option>Alameda</option><option>Estrada</option><option>Rodovia</option>
+          <option>Viela</option><option>Praça</option><option>Largo</option><option>Outro</option>
+        </select>
+        <input class="lb-input" id="logradouro" type="text" placeholder="Nome do logradouro" />
+        <input class="lb-input" id="numero" type="text" placeholder="Nº" />
+      </div>
+      <p class="lb-error-msg" id="err-logradouro">Preencha o tipo, nome e número do logradouro.</p>
+    </div>
+    <div class="lb-grid2">
+      <div class="lb-field">
+        <label class="lb-label">Complemento</label>
+        <input class="lb-input" id="complemento" type="text" placeholder="Apto, bloco, casa..." />
+        <p class="lb-hint">Opcional</p>
+      </div>
+      <div class="lb-field">
+        <label class="lb-label">CEP <span>*</span></label>
+        <input class="lb-input" id="cep" type="text" placeholder="00000-000" maxlength="9" />
+        <p class="lb-error-msg" id="err-cep">Preencha o CEP.</p>
+      </div>
+    </div>
+    <div class="lb-grid3">
+      <div class="lb-field">
+        <label class="lb-label">Bairro <span>*</span></label>
+        <input class="lb-input" id="bairro" type="text" placeholder="Bairro" />
+        <p class="lb-error-msg" id="err-bairro">Preencha o bairro.</p>
+      </div>
+      <div class="lb-field">
+        <label class="lb-label">Cidade <span>*</span></label>
+        <input class="lb-input" id="cidade" type="text" placeholder="Cidade" />
+        <p class="lb-error-msg" id="err-cidade">Preencha a cidade.</p>
+      </div>
+      <div class="lb-field">
+        <label class="lb-label">Estado <span>*</span></label>
+        <select class="lb-select" id="estado">
+          <option value="">UF</option>
+          <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+          <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+          <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+          <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+          <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+          <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+          <option>SP</option><option>SE</option><option>TO</option>
+        </select>
+        <p class="lb-error-msg" id="err-estado">Selecione o estado.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contato -->
+  <div class="lb-section">
+    <p class="lb-section-title">Contato</p>
+    <div class="lb-grid2">
+      <div class="lb-field">
+        <label class="lb-label">E-mail <span>*</span></label>
+        <input class="lb-input" id="email" type="email" placeholder="seu@email.com" />
+        <p class="lb-error-msg" id="err-email">Preencha o e-mail.</p>
+      </div>
+      <div class="lb-field">
+        <label class="lb-label">Telefone / WhatsApp <span>*</span></label>
+        <input class="lb-input" id="tel" type="tel" placeholder="(00) 90000-0000" maxlength="15" />
+        <p class="lb-error-msg" id="err-tel">Preencha o telefone.</p>
+      </div>
+    </div>
+    <div class="lb-field">
+      <label class="lb-label">Possui Instagram? <span>*</span></label>
+      <div class="lb-radio-group">
+        <label class="lb-radio-label"><input type="radio" name="tem-insta" value="sim" onchange="toggleInsta(this)" /> Sim</label>
+        <label class="lb-radio-label"><input type="radio" name="tem-insta" value="nao" onchange="toggleInsta(this)" /> Não</label>
+      </div>
+      <p class="lb-error-msg" id="err-tem-insta">Selecione uma opção.</p>
+      <div id="instagram-field">
+        <input class="lb-input" id="instagram" type="text" placeholder="@seuinstagram" style="margin-top:0.5rem" />
+        <p class="lb-error-msg" id="err-instagram">Preencha o Instagram.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagamento -->
+  <div class="lb-section">
+    <p class="lb-section-title">Pagamento</p>
+    <div class="lb-field">
+      <label class="lb-label">Você já enviou o valor do sinal? <span>*</span></label>
+      <div class="lb-radio-group">
+        <label class="lb-radio-label"><input type="radio" name="sinal" value="sim" onchange="toggleSinal(this)" /> Sim, já enviei</label>
+        <label class="lb-radio-label"><input type="radio" name="sinal" value="nao" onchange="toggleSinal(this)" /> Ainda não</label>
+      </div>
+      <p class="lb-error-msg" id="err-sinal">Selecione uma opção.</p>
+    </div>
+    <div id="sinal-fields">
+      <div class="lb-field">
+        <label class="lb-label">Em nome de quem foi enviado o sinal? <span>*</span></label>
+        <input class="lb-input" id="nome-sinal" type="text" placeholder="Nome completo de quem fez o envio" />
+        <p class="lb-error-msg" id="err-nome-sinal">Preencha o nome de quem enviou o sinal.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Como nos conheceu -->
+  <div class="lb-section">
+    <p class="lb-section-title">Como nos conheceu</p>
+    <div class="lb-field">
+      <label class="lb-label">Como você ficou sabendo da Barber Talent Academy? <span>*</span></label>
+      <div class="lb-check-group">
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Indicação de amigos" onchange="checkConheceu()" /> Indicação de amigos</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Colegas de trabalho" onchange="checkConheceu()" /> Colegas de trabalho</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Instagram" onchange="checkConheceu()" /> Instagram</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Facebook" onchange="checkConheceu()" /> Facebook</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="YouTube" onchange="checkConheceu()" /> YouTube</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Google" onchange="checkConheceu()" /> Google / pesquisa na internet</label>
+        <label class="lb-check-label"><input type="checkbox" name="conheceu" value="Outro" onchange="checkConheceu();toggleOutro(this)" /> Outro</label>
+      </div>
+      <p class="lb-error-msg" id="err-conheceu">Selecione pelo menos uma opção.</p>
+      <div id="outro-field">
+        <input class="lb-input" id="outro-texto" type="text" placeholder="Como nos conheceu?" style="margin-top:0.5rem" />
+        <p class="lb-error-msg" id="err-outro">Descreva como nos conheceu.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicações -->
+  <div class="lb-section">
+    <p class="lb-section-title">Indicações</p>
+    <div class="lb-field">
+      <label class="lb-label">Gostaria de indicar algum amigo para evoluir junto? <span>*</span></label>
+      <p class="lb-hint" style="margin-bottom:10px">Indicar amigos te garante <strong style="color:#111">descontos exclusivos!</strong></p>
+      <div class="lb-radio-group">
+        <label class="lb-radio-label"><input type="radio" name="quer-indicar" value="sim" onchange="toggleIndicacoes(this)" /> Sim, quero indicar</label>
+        <label class="lb-radio-label"><input type="radio" name="quer-indicar" value="nao" onchange="toggleIndicacoes(this)" /> Não, obrigado</label>
+      </div>
+      <p class="lb-error-msg" id="err-quer-indicar">Selecione uma opção.</p>
+    </div>
+    <div id="indicacoes-fields">
+      <div class="indc-banner">Adicione quantos amigos quiser! Cada indicação <strong>aumenta seus benefícios</strong>.</div>
+      <div id="lista-indicacoes"></div>
+      <button class="btn-add" type="button" onclick="addIndicacao()">+ Indicar mais um amigo</button>
+      <p class="lb-error-msg" id="err-indicacoes">Preencha nome e telefone de todos os amigos indicados.</p>
+    </div>
+  </div>
+
+  <button class="lb-btn" id="btn-enviar" type="button" onclick="submitForm()">Enviar cadastro</button>
+  <p class="lb-sending" id="sending-msg">⏳ Enviando seus dados... aguarde.</p>
+  <div class="lb-success" id="success-msg">
+    ✓ Cadastro enviado com sucesso!<br>
+    <span style="font-size:13px;opacity:0.8">Você receberá um e-mail de confirmação em breve. Obrigado!</span>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw12wBz8FIvxIX1k0GM-6ibHcf8Q77hdXqTkxwaMmfRkIjgrbjYZ6Z8FEM5P5mBuA2t/exec";
+
+const TURMAS = [
+  { id:"T01", mes:"Janeiro",   datas:"12, 13 e 14 de Janeiro",   inicio:new Date(2026,0,12) },
+  { id:"T02", mes:"Janeiro",   datas:"19, 20 e 21 de Janeiro",   inicio:new Date(2026,0,19) },
+  { id:"T03", mes:"Janeiro",   datas:"26, 27 e 28 de Janeiro",   inicio:new Date(2026,0,26) },
+  { id:"T04", mes:"Fevereiro", datas:"23, 24 e 25 de Fevereiro", inicio:new Date(2026,1,23) },
+  { id:"T05", mes:"Março",     datas:"23, 24 e 25 de Março",     inicio:new Date(2026,2,23) },
+  { id:"T06", mes:"Abril",     datas:"27, 28 e 29 de Abril",     inicio:new Date(2026,3,27) },
+  { id:"T07", mes:"Maio",      datas:"25, 26 e 27 de Maio",      inicio:new Date(2026,4,25) },
+  { id:"T08", mes:"Junho",     datas:"15, 16 e 17 de Junho",     inicio:new Date(2026,5,15) },
+  { id:"T09", mes:"Julho",     datas:"27, 28 e 29 de Julho",     inicio:new Date(2026,6,27) },
+  { id:"T10", mes:"Agosto",    datas:"24, 25 e 26 de Agosto",    inicio:new Date(2026,7,24) },
+  { id:"T11", mes:"Setembro",  datas:"28, 29 e 30 de Setembro",  inicio:new Date(2026,8,28) },
+  { id:"T12", mes:"Outubro",   datas:"19, 20 e 21 de Outubro",   inicio:new Date(2026,9,19) },
+  { id:"T13", mes:"Novembro",  datas:"23, 24 e 25 de Novembro",  inicio:new Date(2026,10,23) },
+  { id:"T14", mes:"Dezembro",  datas:"7, 8 e 9 de Dezembro",     inicio:new Date(2026,11,7) },
+];
+
+const MAX_VAGAS = 5;
+let vagasData = {}, turmaSelecionada = null, turmaSelecionadaNome = '';
+let instaObrigatorio=false, sinalEnviado=false, indicacaoAtiva=false, indicacaoCount=0;
+
+async function carregarVagas() {
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=vagas');
+    const json = await res.json();
+    vagasData = json;
+  } catch(e) { vagasData = {}; }
+  renderTurmas();
+}
+
+function renderTurmas() {
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const container = document.getElementById('turmas-container');
+  container.innerHTML = '<div class="turmas-lista"></div>';
+  const lista = container.querySelector('.turmas-lista');
+
+  TURMAS.forEach(t => {
+    const passada = t.inicio < hoje;
+    const inscritos = vagasData[t.id] || 0;
+    const vagasLivres = MAX_VAGAS - inscritos;
+    const lotada = vagasLivres <= 0;
+    const desativada = passada || lotada;
+
+    let statusHtml = '';
+    if (passada) statusHtml = '<span class="turma-badge badge-passada">Encerrada</span>';
+    else if (lotada) statusHtml = '<span class="turma-badge badge-lotada">Lotada</span>';
+    else if (vagasLivres <= 2) statusHtml = '<span class="vagas-poucas">' + vagasLivres + ' vaga' + (vagasLivres>1?'s':'') + ' restante' + (vagasLivres>1?'s':'') + '</span>';
+    else statusHtml = '<span class="vagas-ok">' + vagasLivres + ' vagas disponíveis</span>';
+
+    const label = document.createElement('label');
+    label.className = 'turma-radio-label' + (passada?' passada':'') + (lotada?' disabled':'');
+    label.id = 'card-' + t.id;
+    label.innerHTML = '<input type="radio" name="turma" value="' + t.id + '" ' + (desativada?'disabled':'') + ' />'
+      + '<span class="turma-datas">' + t.datas + '</span>'
+      + '<span class="turma-vagas">' + statusHtml + '</span>';
+    if (!desativada) label.addEventListener('click', () => selecionarTurma(t.id, t.datas));
+    lista.appendChild(label);
+  });
+
+  // Opção "prefiro escolher depois"
+  const labelDepois = document.createElement('label');
+  labelDepois.className = 'turma-radio-label';
+  labelDepois.id = 'card-DEPOIS';
+  labelDepois.innerHTML = '<input type="radio" name="turma" value="DEPOIS" />'
+    + '<span class="turma-datas" style="color:#555;font-weight:400;font-style:italic">Prefiro escolher a turma em outro momento</span>';
+  labelDepois.addEventListener('click', () => selecionarTurma('DEPOIS', 'A definir'));
+  lista.appendChild(labelDepois);
+}
+
+function selecionarTurma(id, datas) {
+  document.querySelectorAll('.turma-radio-label').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('card-' + id);
+  if (card) {
+    card.classList.add('selected');
+    card.querySelector('input[type="radio"]').checked = true;
+    turmaSelecionada = id;
+    turmaSelecionadaNome = datas;
+    hide('err-turma');
+  }
+}
+
+function toggleInsta(el) {
+  const f=document.getElementById('instagram-field'), i=document.getElementById('instagram');
+  if(el.value==='sim'){f.classList.add('visible');instaObrigatorio=true;}
+  else{f.classList.remove('visible');i.value='';instaObrigatorio=false;i.classList.remove('error');hide('err-instagram');}
+  hide('err-tem-insta');
+}
+function toggleSinal(el) {
+  sinalEnviado=el.value==='sim';
+  const b=document.getElementById('sinal-fields');
+  if(sinalEnviado)b.classList.add('visible');
+  else{b.classList.remove('visible');document.getElementById('nome-sinal').value='';document.getElementById('nome-sinal').classList.remove('error');hide('err-nome-sinal');}
+  hide('err-sinal');
+}
+function checkConheceu() {
+  if(document.querySelectorAll('input[name="conheceu"]:checked').length>0) hide('err-conheceu');
+}
+function toggleOutro(el) {
+  const f=document.getElementById('outro-field'), i=document.getElementById('outro-texto');
+  if(el.checked)f.classList.add('visible');
+  else{f.classList.remove('visible');i.value='';i.classList.remove('error');hide('err-outro');}
+}
+function toggleIndicacoes(el) {
+  indicacaoAtiva=el.value==='sim';
+  const b=document.getElementById('indicacoes-fields');
+  hide('err-quer-indicar');
+  if(indicacaoAtiva){b.classList.add('visible');if(indicacaoCount===0)addIndicacao();}
+  else{b.classList.remove('visible');document.getElementById('lista-indicacoes').innerHTML='';indicacaoCount=0;}
+}
+function addIndicacao() {
+  indicacaoCount++;
+  const id=indicacaoCount, lista=document.getElementById('lista-indicacoes');
+  const div=document.createElement('div');
+  div.className='indicacao-item'; div.id='ind-'+id;
+  div.innerHTML=`<p class="indicacao-num">Amigo ${id}</p>
+    <div><input class="lb-input" type="text" id="in-nome-${id}" placeholder="Nome completo" /></div>
+    <div><input class="lb-input" type="tel" id="in-tel-${id}" placeholder="(00) 90000-0000" maxlength="15" oninput="mT(this)" /></div>
+    <button class="btn-remove" type="button" onclick="remInd(${id})">×</button>`;
+  lista.appendChild(div); hide('err-indicacoes');
+}
+function remInd(id) {
+  const el=document.getElementById('ind-'+id); if(el)el.remove();
+  document.querySelectorAll('.indicacao-item').forEach((item,i)=>{
+    const p=item.querySelector('.indicacao-num'); if(p)p.textContent='Amigo '+(i+1);
+  });
+}
+function mT(el) {
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  v=v.length<=10?v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');
+  el.value=v.trim().replace(/-$/,'');
+}
+function hide(id){document.getElementById(id).classList.remove('visible');}
+function show(id){document.getElementById(id).classList.add('visible');}
+function chk(id,errId,cond){
+  const el=document.getElementById(id), err=document.getElementById(errId);
+  if(cond){el.classList.remove('error');err.classList.remove('visible');return true;}
+  else{el.classList.add('error');err.classList.add('visible');return false;}
+}
+
+async function submitForm() {
+  let ok=true;
+  if(!turmaSelecionada){show('err-turma');ok=false;}
+  ok=chk('nome','err-nome',document.getElementById('nome').value.trim()!=='')&&ok;
+  ok=chk('cpf','err-cpf',document.getElementById('cpf').value.replace(/\D/g,'').length===11)&&ok;
+ok=chk('nasc','err-nasc',document.getElementById('nasc').value!=='')&&ok;
+  const tOk=document.getElementById('tipo-logradouro').value!=='';
+  const lOk=document.getElementById('logradouro').value.trim()!=='';
+  const nOk=document.getElementById('numero').value.trim()!=='';
+  if(!(tOk&&lOk&&nOk)){
+    show('err-logradouro');
+    if(!tOk)document.getElementById('tipo-logradouro').classList.add('error');
+    if(!lOk)document.getElementById('logradouro').classList.add('error');
+    if(!nOk)document.getElementById('numero').classList.add('error');
+    ok=false;
+  } else {
+    hide('err-logradouro');
+    ['tipo-logradouro','logradouro','numero'].forEach(id=>document.getElementById(id).classList.remove('error'));
+  }
+  ok=chk('cep','err-cep',document.getElementById('cep').value.replace(/\D/g,'').length===8)&&ok;
+  ok=chk('bairro','err-bairro',document.getElementById('bairro').value.trim()!=='')&&ok;
+  ok=chk('cidade','err-cidade',document.getElementById('cidade').value.trim()!=='')&&ok;
+  ok=chk('estado','err-estado',document.getElementById('estado').value!=='')&&ok;
+  ok=chk('email','err-email',document.getElementById('email').value.trim()!=='')&&ok;
+  ok=chk('tel','err-tel',document.getElementById('tel').value.replace(/\D/g,'').length>=10)&&ok;
+  if(!document.querySelector('input[name="tem-insta"]:checked')){show('err-tem-insta');ok=false;}
+  if(instaObrigatorio)ok=chk('instagram','err-instagram',document.getElementById('instagram').value.trim()!=='')&&ok;
+  if(!document.querySelector('input[name="sinal"]:checked')){show('err-sinal');ok=false;}
+  if(sinalEnviado)ok=chk('nome-sinal','err-nome-sinal',document.getElementById('nome-sinal').value.trim()!=='')&&ok;
+  if(document.querySelectorAll('input[name="conheceu"]:checked').length===0){show('err-conheceu');ok=false;}
+  if(document.querySelector('input[name="conheceu"][value="Outro"]:checked'))
+    ok=chk('outro-texto','err-outro',document.getElementById('outro-texto').value.trim()!=='')&&ok;
+  if(!document.querySelector('input[name="quer-indicar"]:checked')){show('err-quer-indicar');ok=false;}
+  if(indicacaoAtiva){
+    let iOk=true;
+    document.querySelectorAll('.indicacao-item').forEach(item=>{
+      const n=item.querySelector('input[type="text"]'), t=item.querySelector('input[type="tel"]');
+      if(!n.value.trim()){n.classList.add('error');iOk=false;}else n.classList.remove('error');
+      if(t.value.replace(/\D/g,'').length<10){t.classList.add('error');iOk=false;}else t.classList.remove('error');
+    });
+    if(!iOk){show('err-indicacoes');ok=false;}else hide('err-indicacoes');
+  }
+  if(!ok) return;
+
+  const inds=[];
+  document.querySelectorAll('.indicacao-item').forEach((item,i)=>{
+    const n=item.querySelector('input[type="text"]').value;
+    const t=item.querySelector('input[type="tel"]').value;
+    inds.push(`${i+1}. ${n} | ${t}`);
+  });
+  const conhVals=[...document.querySelectorAll('input[name="conheceu"]:checked')].map(c=>c.value);
+  const outroTxt=document.getElementById('outro-texto').value.trim();
+  if(outroTxt){const oi=conhVals.indexOf('Outro');if(oi>=0)conhVals[oi]='Outro: '+outroTxt;}
+
+  const payload={
+    turma: turmaSelecionada,
+    turmaNome: turmaSelecionadaNome,
+    nome: document.getElementById('nome').value.trim(),
+    cpf: document.getElementById('cpf').value,
+    nascimento: document.getElementById('nasc').value,
+    tipoLogradouro: document.getElementById('tipo-logradouro').value,
+    logradouro: document.getElementById('logradouro').value.trim(),
+    numero: document.getElementById('numero').value.trim(),
+    complemento: document.getElementById('complemento').value.trim(),
+    cep: document.getElementById('cep').value,
+    bairro: document.getElementById('bairro').value.trim(),
+    cidade: document.getElementById('cidade').value.trim(),
+    estado: document.getElementById('estado').value,
+    email: document.getElementById('email').value.trim(),
+    telefone: document.getElementById('tel').value,
+    temInstagram: document.querySelector('input[name="tem-insta"]:checked').value,
+    instagram: document.getElementById('instagram').value.trim(),
+    sinal: document.querySelector('input[name="sinal"]:checked').value,
+    nomeSinal: document.getElementById('nome-sinal').value.trim(),
+    comoConheceu: conhVals.join(', '),
+    querIndicar: document.querySelector('input[name="quer-indicar"]:checked').value,
+    indicacoes: inds.join(' | ')
+  };
+
+  const btn=document.getElementById('btn-enviar');
+  btn.disabled=true; show('sending-msg');
+
+  try {
+    await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    hide('sending-msg');
+    show('success-msg');
+    btn.style.display='none';
+  } catch(e) {
+    hide('sending-msg');
+    btn.disabled=false;
+    alert('Erro ao enviar. Verifique sua conexão e tente novamente.');
+  }
+}
+
+document.getElementById('cpf').addEventListener('input',function(e){
+  let v=e.target.value.replace(/\D/g,'').slice(0,11);
+  v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  e.target.value=v;
+});
+document.getElementById('cep').addEventListener('input',function(e){
+  let v=e.target.value.replace(/\D/g,'').slice(0,8);
+  e.target.value=v.replace(/(\d{5})(\d)/,'$1-$2');
+});
+document.getElementById('tel').addEventListener('input',function(e){
+  let v=e.target.value.replace(/\D/g,'').slice(0,11);
+  v=v.length<=10?v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');
+  e.target.value=v.trim().replace(/-$/,'');
+});
+
+carregarVagas();
+</script>
+</body>
+</html>
